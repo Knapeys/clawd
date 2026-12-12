@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-![Clawd beside the prompt box, with a speech bubble](assets/screenshot.png)
+![Clawd beside the prompt box: poses for each tool, happy, asleep, and sad after an interrupt](assets/demo.gif)
 
 A small mascot mod for Claude Code. Clawd, Claude Code's orange pixel creature, sits to the right of the prompt box. He blinks, looks around, and fidgets while Claude works. Now and then he says something in a speech bubble: when he's idle, when a job is done, or when something goes wrong.
 

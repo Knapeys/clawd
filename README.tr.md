@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-![Clawd, yazı kutusunun yanında konuşma balonuyla](assets/screenshot.png)
+![Clawd yazı kutusunun yanında: her araç için poz, mutlu, uykuda ve kesilince üzgün](assets/demo.gif)
 
 Claude Code için küçük bir maskot modu. Claude Code'un turuncu piksel yaratığı Clawd, yazı kutusunun sağ yanında durur. Göz kırpar, sağa sola bakar ve Claude çalışırken ayaklarını kıpırdatır. Arada bir konuşma balonunda laf atar: boştayken, bir iş bitince ya da bir şey ters gidince.
 
