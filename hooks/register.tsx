@@ -4,6 +4,7 @@ import type { Register } from 'claude-code'
 import type { Bubble, Mood } from '../types'
 import { BROKEN, DEFAULT_FILE, FILE_NAME, STRINGS, detectLang } from './i18n'
 import type { Lang } from './i18n'
+import { LINE_MAX, OWN_SHARE, RARE_SHARE, linesOf } from './lines'
 import { MASCOTS, SIZE } from './mascots'
 import type { Mascot } from './mascots'
 import { MAX, describe, parse, withMascot } from './quotes'
@@ -61,11 +62,21 @@ function settle(m: Mood, t: number): Mood {
 
 const pick = (list: string[]): string => list[Math.floor(Math.random() * list.length)] ?? ''
 
+// A line for a moment: from the file, or for a mascot with lines of its own, often one of those
+function lineFor(when: 'idle' | 'happy' | 'sad'): string {
+  const own = linesOf(settings.mascot, lang)
+  return pick(own && Math.random() < OWN_SHARE ? own[when] : quotes[when])
+}
+
+let fresh = false // the session has just started and nothing was said yet
+
 // Time of day, in the zone [settings] names: at night some idle quotes come from [night];
 // in the morning the first one comes from [morning]
 let greeted: unknown = null // the day Clawd last said good morning (a copy of the stored value)
 
 async function idleLine($: any): Promise<string> {
+  const own = linesOf(settings.mascot, lang)
+  if (fresh && own) return pick(own.start)
   const { minutes, day } = clockAt(await $.clock.now(), settings.timeZone)
   if (settings.morning && inRange(settings.morning, minutes) && quotes.morning.length > 0 && greeted !== day) {
     // Once a day, across sessions too. The day is kept in $.store, but the copy in
@@ -79,7 +90,8 @@ async function idleLine($: any): Promise<string> {
     }
   }
   if (settings.night && inRange(settings.night, minutes) && quotes.night.length > 0 && Math.random() < settings.nightShare) return pick(quotes.night)
-  return pick(quotes.idle)
+  if (own && Math.random() < RARE_SHARE) return pick(own.rare)
+  return lineFor('idle')
 }
 
 // The quotes, read from ~/.claude/clawd-quotes.txt. Its first content follows the system's
@@ -158,6 +170,7 @@ export const register: Register = on => {
     await loadQuotes($, true).catch(() => {})
     now = await read($, tick)
     stir() // a new session starts awake
+    fresh = true
     if (await read($, panel)) void $.ui.open(paneOpen())
     $.clock.every(TICK_MS, async () => {
       const t = await update($, tick, n => n + 1)
@@ -170,7 +183,13 @@ export const register: Register = on => {
       if (sleeping) return // no quotes while asleep
       if (woke) { await update($, bubble, () => null); return } // start fresh instead of zZz
       // Idle: a new quote idle-every after the last one started (it shows for bubble)
-      if (m.mode === 'idle' && (b === null || t >= b.until - ticks(settings.bubbleMs) + ticks(settings.idleEveryMs))) await say($, await idleLine($))
+      // (the first one of a session does not wait if the mascot has a greeting)
+      const greets = fresh && linesOf(settings.mascot, lang) !== null
+      if (m.mode === 'idle' && (greets || b === null || t >= b.until - ticks(settings.bubbleMs) + ticks(settings.idleEveryMs))) {
+        const line = await idleLine($)
+        fresh = false
+        await say($, line)
+      }
     })
     return next(e)
   })
@@ -226,6 +245,9 @@ export const register: Register = on => {
     if (e.agentId === undefined) {
       turnSeq++
       await update($, mood, (): Mood => ({ mode: 'thinking', tools: 0 })).catch(() => {})
+      fresh = false
+      const own = linesOf(settings.mascot, lang)
+      if (own) await say($, pick(own.thinking)).catch(() => {})
     }
     return next(e)
   })
@@ -257,7 +279,7 @@ export const register: Register = on => {
         if (seq !== turnSeq) return // a new turn has started meanwhile
         const now = await read($, tick)
         await update($, mood, (m): Mood => ({ ...m, mode: ok ? 'happy' : 'sad', tool: undefined, until: now + ticks(settings.bubbleMs) })).catch(() => {})
-        await say($, pick(ok ? quotes.happy : quotes.sad))
+        await say($, lineFor(ok ? 'happy' : 'sad'))
       }
       // A pose still inside its minimum time finishes first; then Clawd is happy or sad
       const left = poseEnd - (await $.clock.now().catch(() => poseEnd))
@@ -290,7 +312,7 @@ export const register: Register = on => {
         </Box>
         {text !== null && (
           <Box position="absolute" anchor="above" bottom={taller} right={0} width={Math.min(text.length, 30) + 4} borderStyle="round" borderDimColor paddingX={1}>
-            <Text dimColor={fading}>{text.slice(0, MAX)}</Text>
+            <Text dimColor={fading}>{text.slice(0, settings.mascot === 'clawd' ? MAX : LINE_MAX)}</Text>
           </Box>
         )}
       </Box>

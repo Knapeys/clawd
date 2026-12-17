@@ -72,6 +72,8 @@ Bir laf en fazla 60 karakter olabilir. Biçim bozulursa Clawd sana nerede bozuld
 
 Başlıkların üstündeki yorumlar Türkçe adları; istersen başlık olarak onları da yazabilirsin, örneğin `[idle]` yerine `[boşta]`.
 
+Türkçe bir sistemde `bomb` ve `kafe`nin kendi replikleri de var; bunlar `hooks/lines.ts` dosyasında durur. Oturum açılınca selam verir, Claude düşünürken bir şey söyler; boşta, mutlu ve üzgün replikleri de senin dosyandakilerle karışık çıkar.
+
 ## Ayarlar
 
 Aynı dosyanın sonundaki `[settings]` (ayarlar) bölümü Clawd'un davranışını değiştirir. Her satır isteğe bağlı: birini silersen o ayar varsayılanına döner. Değerin arkasına `#` ile açıklama yazabilirsin.

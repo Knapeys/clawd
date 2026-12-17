@@ -72,6 +72,8 @@ A quote can be at most 60 characters. If the format breaks, Clawd tells you wher
 
 Section names also work in Turkish (the comments above them), like `[boşta]` for `[idle]`.
 
+On a Turkish system, `bomb` and `kafe` also have lines of their own, kept in `hooks/lines.ts`: a greeting when a session starts, something to say while Claude thinks, and more for idle, happy and sad, mixed with the ones in your file.
+
 ## Settings
 
 The `[settings]` section at the end of the same file changes how Clawd behaves. Every line is optional: delete one and that setting goes back to its default. A comment can follow a value after `#`.

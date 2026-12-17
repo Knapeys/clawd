@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import { BROKEN, DEFAULT_FILE } from './i18n'
 import { ART, SIZE, compose } from './mascots'
+import { LINE_MAX, linesOf } from './lines'
 import { MAX, describe, parse, withMascot } from './quotes'
 import { DEFAULT_SETTINGS, clockAt, inRange } from './settings'
 
@@ -489,4 +490,46 @@ test('/clawd kafe leaves a broken file alone', async ($, on) => {
   const r: any = await $.command.run({ command: 'clawd', args: 'kafe' } as any)
   expect(r.text).toContain('Broken')
   expect(files[FILE]).toBe('broken\n')
+})
+
+// ---- lines of their own ----
+
+test('own lines: the girls in Turkish only, never Clawd, none too long', async () => {
+  expect(linesOf('clawd', 'tr')).toBe(null)
+  expect(linesOf('bomb', 'en')).toBe(null)
+  expect(linesOf('kafe', 'tr')).toEqual(linesOf('bomb', 'tr'))
+  for (const list of Object.values(linesOf('bomb', 'tr')!)) {
+    expect(list.length > 0).toBe(true)
+    for (const line of list) expect([...line].length <= LINE_MAX).toBe(true)
+  }
+})
+
+const says = (text: string, list: string[]) => list.some(line => text.includes(line))
+
+test('she greets, thinks and finishes in her own words', async ($, on) => {
+  const clock = mock.clock(on)
+  on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  const own = linesOf('bomb', 'tr')!
+  const file = Q + '[settings]\nmascot = bomb\nnight = off\nmorning = off\n'
+  await start($, on, { files: { [FILE]: file }, clock: true, env: TR })
+  await clock.advance(500)
+  expect(says(await bubbleText($), own.start)).toBe(true)
+  await clock.advance(30 * 1000)
+  expect(says(await bubbleText($), own.start)).toBe(false)
+  await $.turn.start({ turnId: '1', text: 'x' } as any)
+  expect(says(await bubbleText($), own.thinking)).toBe(true)
+  await $.turn.complete({ turnId: '1', reason: 'answer', answer: 'ok' } as any)
+  expect([...own.happy, 'b']).toContain(await bubbleText($))
+})
+
+test('Clawd says only what the file holds', async ($, on) => {
+  const clock = mock.clock(on)
+  on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
+  await start($, on, { files: { [FILE]: Q + '[settings]\nnight = off\nmorning = off\n' }, clock: true, env: TR })
+  await clock.advance(500)
+  expect(await bubbleText($)).toBe('a')
+  await clock.advance(11 * 1000)
+  await $.turn.start({ turnId: '1', text: 'x' } as any)
+  expect(await bubbleText($)).toBe('')
 })
