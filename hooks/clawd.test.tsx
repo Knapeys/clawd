@@ -13,19 +13,24 @@ const BESIDE = {
 const FILE = '/home/me/.claude/clawd-quotes.txt'
 const BAK = '/home/me/.claude/clawd-quotes.txt.bak'
 
+// On Windows the engine hands over C:\home\me\..., on Linux /home/me/...: one path here
+const plain = (path: string) => path.replace(/\\/g, '/').replace(/^[A-Za-z]:(?=\/home\/)/, '')
+
 // A fake file system (path -> text) and environment
 function disk(on: any, files: Record<string, string>, toasts: string[], env: Record<string, string>, deny: string[]) {
   mock.env(on, 'USERPROFILE' in env ? env : { HOME: '/home/me', ...env })
   on('fs.read', (_: any, e: any) => {
-    if (!(e.path in files)) throw new Error('ENOENT')
-    return { value: files[e.path] }
+    const path = plain(e.path)
+    if (!(path in files)) throw new Error('ENOENT')
+    return { value: files[path] }
   })
   on('fs.write', (_: any, e: any) => {
-    if (deny.includes(e.path)) throw new Error('EACCES')
-    files[e.path] = e.text
+    const path = plain(e.path)
+    if (deny.includes(path)) throw new Error('EACCES')
+    files[path] = e.text
     return { value: undefined }
   })
-  on('fs.exists', (_: any, e: any) => ({ value: e.path in files }))
+  on('fs.exists', (_: any, e: any) => ({ value: plain(e.path) in files }))
   on('ui.toast', (_: any, e: any) => { toasts.push(e.text); return { value: undefined } })
 }
 
@@ -40,6 +45,9 @@ async function start($: any, on: any, { files = {}, toasts = [], clock = false, 
   on('ui.close', () => ({ value: undefined }))
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
 }
+
+// For tests that play many minutes, tick by tick
+const SLOW = { timeoutMs: 60_000 }
 
 const TR = { LANG: 'tr_TR.UTF-8' }
 
@@ -191,7 +199,7 @@ async function mode($: any) {
   return c?.props?.props?.mode ?? c?.props?.mode
 }
 
-test('asleep after 25 min without activity, a key wakes him', async ($, on) => {
+test('asleep after 25 min without activity, a key wakes him', SLOW, async ($, on) => {
   const clock = mock.clock(on)
   on('prompt.change', (_: any, e: any) => ({ text: e.text }))
   on('prompt.edit', (_: any, e: any) => ({ text: e.text, cursor: e.cursor }))
@@ -246,10 +254,10 @@ test('at night [night] quotes come now and then', async ($, on) => {
 test('Windows: no HOME, the file goes under USERPROFILE', async ($, on) => {
   const files: Record<string, string> = {}
   await start($, on, { files, env: { USERPROFILE: 'C:\\Users\\me\\', LANG: 'en_US.UTF-8' } })
-  // (tests run on Linux, where the engine reads a C:\\ path as relative and puts a folder before it)
+  // (on Linux the engine reads a C:\\ path as relative and puts a folder before it)
   const written = Object.keys(files)
   expect(written.length).toBe(1)
-  expect(written[0]!.endsWith('C:\\Users\\me/.claude/clawd-quotes.txt')).toBe(true)
+  expect(written[0]!.endsWith('C:/Users/me/.claude/clawd-quotes.txt')).toBe(true)
 })
 
 // ---- [settings] ----
@@ -324,11 +332,11 @@ test('time ranges and time zones', async () => {
 
 const withSettings = (block: string) => DEFAULT_FILE.en(MAX).replace(/^\[settings\]$[\s\S]*$/m, '[settings]\n' + block + '\n')
 
-test('sleep = off: never sleeps; sleep = 1m: sleeps after a minute', async ($, on) => {
+test('sleep = off: never sleeps; sleep = 1m: sleeps after a minute', SLOW, async ($, on) => {
   const clock = mock.clock(on)
   const files: Record<string, string> = { [FILE]: withSettings('sleep = off') }
   await start($, on, { files, clock: true })
-  for (let h = 0; h < 3; h++) await clock.advance(60 * 60 * 1000)
+  await clock.advance(40 * 60 * 1000) // well past the default 25 min
   expect(await mode($)).toBe('idle')
   files[FILE] = withSettings('sleep = 1m')
   await $.command.run({ command: 'clawd', args: 'quotes' } as any)
