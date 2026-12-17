@@ -1,14 +1,13 @@
 // The mascots `mascot = ...` in [settings] can name, and the pixel art of all but Clawd
 // (Clawd is drawn from block characters in sprite.tsx).
 
-export const MASCOTS = ['clawd', 'violet', 'violet2', 'kafe'] as const
+export const MASCOTS = ['clawd', 'bomb', 'kafe'] as const
 export type Mascot = (typeof MASCOTS)[number]
 
 // Room each one takes, in character cells
 export const SIZE: Record<Mascot, { columns: number; rows: number }> = {
   clawd: { columns: 9, rows: 3 },
-  violet: { columns: 16, rows: 11 },
-  violet2: { columns: 16, rows: 11 },
+  bomb: { columns: 16, rows: 11 },
   kafe: { columns: 16, rows: 11 },
 }
 
@@ -29,150 +28,10 @@ export type Art = {
   frameTicks: Record<Pose, number> // how many 125 ms ticks each frame lasts
 }
 
-// Short navy-violet hair with a messy bun, green eyes, black choker, white sleeveless
-// shirt with a black ribbon, black shorts and over-the-knee socks, loafers
-const violet: Art = {
-  colors: {
-    H: '#4A4272', h: '#352D55', L: '#6A619A', E: '#2A2140', // hair, its shadow and light; lashes
-    S: '#FFE6DA', s: '#EFC9BC', B: '#F7AFAF', M: '#C9696B', // skin, shadow, blush, mouth
-    g: '#3DB87C', V: '#FFFFFF', // eyes and their whites
-    W: '#F6F4FB', w: '#D5D2DF', // shirt, its shadow
-    // Blacks lighter than real ones, or they vanish on a dark terminal
-    K: '#4A4A56', N: '#33334A', O: '#6B5A50', // choker, ribbon and shorts; socks; loafers
-    D: '#8A8A94', P: '#C9C9D1', C: '#D97757', // props: keyboard and covers, paper, pen
-  },
-  base: [
-    '.........HHHHHHHHHH.............',
-    '......HHHHLLLLHHHHHHHH..........',
-    '....HHLLLLLLHHHHHHHHHHHH........',
-    '...HHLLLLHHHHHHHHHHHHHHHH.......',
-    '..HHHHHHHHHHHHHHHSSSHHHHHH......',
-    '..HHHHEEEEHHHHHSSSEEEEHHHHhhHH..',
-    '..HHHSVVggSSHHSSSSVVggSHHHhhLLHH',
-    '..HHSSggggSSSSSSSSggggSSHHhhHHHH',
-    '..HHBBBBSSSMSSSSMSSSBBBBHHhhHHH.',
-    '..HHHHSSSSSSMMMMSSSSSSHHHH..HH..',
-    '...HHH....WWKKKKWW....HHH.....H.',
-    '....HH..WWWWSSSSWWWW............',
-    '......SSWWWWKKKKWWWWSS..........',
-    '......SSWWWWKWWKWWWWSS..........',
-    '......SSwwWWWWWWWWwwSS..........',
-    '......ssKKKKKKKKKKKKss..........',
-    '........SKKKKKKKKKKS............',
-    '........SSSS....SSSS............',
-    '........NNNN....NNNN............',
-    '........NNNN....NNNN............',
-    '........NNNN....NNNN............',
-    '.......OOOOO....OOOOO...........',
-  ],
-  looks: {
-    open: {},
-    blink: {
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSSSSSSSHHSSSSSSSSSHHHhhLLHH',
-      7: '..HHSSEEEESSSSSSSSEEEESSHHhhHHHH',
-    },
-    sleep: {
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSSSSSSSHHSSSSSSSSSHHHhhLLHH',
-      7: '..HHSSEEEESSSSSSSSEEEESSHHhhHHHH',
-      8: '..HHBBBBSSSSSSSSSSSSBBBBHHhhHHH.',
-      9: '..HHHHSSSSSSSMMSSSSSSSHHHH..HH..',
-    },
-    left: {
-      6: '..HHHSggVVSSHHSSSSggVVSHHHhhLLHH',
-      7: '..HHSSggVVSSSSSSSSggVVSSHHhhHHHH',
-    },
-    right: {
-      7: '..HHSSVVggSSSSSSSSVVggSSHHhhHHHH',
-    },
-    happy: {
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSSEESSSHHSSSSSEESSHHHhhLLHH',
-      7: '..HHSSESSESSSSSSSSESSESSHHhhHHHH',
-      8: '..HHBBBBSSSSMMMMSSSSBBBBHHhhHHH.',
-      9: '..HHHHSSSSSSSMMSSSSSSSHHHH..HH..',
-      10: '..SSHH....WWKKKKWW....HHSS....H.',
-      11: '....SS..WWWWSSSSWWWW..SS........',
-      13: '........WWWWKWWKWWWW............',
-      14: '........wwWWWWWWWWww............',
-      15: '........KKKKKKKKKKKK............',
-    },
-    sad: {
-      5: '..HHHHHHEEHHHHHSSSEESSHHHHhhHH..',
-      6: '..HHHSEEggSSHHSSSSggEESHHHhhLLHH',
-      8: '..HHBBBBSSSSSSSSSSSSBBBBHHhhHHH.',
-      9: '..HHHHSSSSSSSMMSSSSSSSHHHH..HH..',
-    },
-  },
-  step: {
-    19: '........NNNN....OOOOO...........',
-    20: '........NNNN....................',
-    21: '.......OOOOO....................',
-  },
-  poses: {
-    // hands hit a keyboard in turn
-    bash: [{
-      13: '......SSWWWWKWWKSSWWSS..........',
-      14: '......SSwwSSWWWWWWwwSS..........',
-      15: '....DDDDDDDDDDDDDDDDDDDD........',
-    }, {
-      13: '......SSWWSSKWWKWWWWSS..........',
-      14: '......SSwwWWWWWWSSwwSS..........',
-      15: '....DDDDDDDDDDDDDDDDDDDD........',
-    }],
-    // a pen moves over a sheet of paper
-    write: [{
-      13: '......SSWWWWKWWKWWCCSS..........',
-      14: '......SSwwWWWWWWCCSSSS..........',
-      15: '......PPPPPPPPPPPPPPPP..........',
-    }, {
-      13: '......SSWWWWKWWKCCWWSS..........',
-      14: '......SSwwWWWWCCSSSSSS..........',
-      15: '......PPPPPPPPPPPPPPPP..........',
-    }],
-    // eyes lowered, sweeping along the lines of an open book
-    read: [{
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSEEEESSHHSSSSEEEESHHHhhLLHH',
-      7: '..HHSSggVVSSSSSSSSggVVSSHHhhHHHH',
-      13: '......DDPPPPDDDDPPPPDD..........',
-      14: '......DDPPPPDDDDPPPPDD..........',
-    }, {
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSEEEESSHHSSSSEEEESHHHhhLLHH',
-      13: '......DDPPPPDDDDPPPPDD..........',
-      14: '......DDPPPPDDDDPPPPDD..........',
-    }, {
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSEEEESSHHSSSSEEEESHHHhhLLHH',
-      7: '..HHSSVVggSSSSSSSSVVggSSHHhhHHHH',
-      13: '......DDPPPPDDDDPPPPDD..........',
-      14: '......DDPPPPDDDDPPPPDD..........',
-    }, {
-      5: '..HHHHHHHHHHHHHSSSSSSSHHHHhhHH..',
-      6: '..HHHSEEEESSHHSSSSEEEESHHHhhLLHH',
-      7: '..HHSSVVggSSSSSSSSVVggSSHHhhHHHH',
-      13: '......DDPPPPDDDDPPPPDD..........',
-      14: '......DDPPPPDDDDPPPPDD..........',
-    }],
-    // eyes wide open, looking left and right
-    search: [{
-      4: '..HHHHEEEEHHHHHHHSEEEEHHHH......',
-      5: '..HHHHggVVHHHHHSSSggVVHHHHhhHH..',
-      6: '..HHHSggVVSSHHSSSSggVVSHHHhhLLHH',
-      7: '..HHSSggVVSSSSSSSSggVVSSHHhhHHHH',
-    }, {
-      4: '..HHHHEEEEHHHHHHHSEEEEHHHH......',
-      5: '..HHHHVVggHHHHHSSSVVggHHHHhhHH..',
-      7: '..HHSSVVggSSSSSSSSVVggSSHHhhHHHH',
-    }],
-  },
-  frameTicks: { bash: 2, write: 1, read: 1, search: 2 },
-}
-
-// The second style: a dark outline, light specks in the hair, heavy lashes and a smirk
-const COLORS_2 = {
+// One girl in two outfits: short violet hair with a bun and light specks, green eyes, heavy
+// lashes, a smirk and a dark outline. Blacks are lighter than real ones, or they would
+// vanish on a dark terminal.
+const COLORS = {
   X: '#1F1633', H: '#4E3D80', h: '#33265C', L: '#8F7AD0', // outline and lashes; hair, its shadow and specks
   S: '#FFDCC8', s: '#EDB59E', B: '#F79F9F', M: '#A8475A', // skin, shadow, blush, mouth
   p: '#1F7A4D', g: '#4FD07F', V: '#FFFFFF', // eyes, dark and light; their whites, also sneakers
@@ -182,8 +41,8 @@ const COLORS_2 = {
 }
 
 // White sleeveless shirt, black ribbon and shorts
-const violet2: Art = {
-  colors: COLORS_2,
+const bomb: Art = {
+  colors: COLORS,
   base: [
     '........XXXXXXXXXXXXXX..........',
     '......XXHHHHHHHHHHHHHHXX........',
@@ -311,7 +170,7 @@ const violet2: Art = {
 
 // The cafe's apron over dark sleeves and jeans
 const kafe: Art = {
-  colors: COLORS_2,
+  colors: COLORS,
   base: [
     '........XXXXXXXXXXXXXX..........',
     '......XXHHHHHHHHHHHHHHXX........',
@@ -437,7 +296,7 @@ const kafe: Art = {
   frameTicks: { bash: 2, write: 1, read: 1, search: 2 },
 }
 
-export const ART: Record<Exclude<Mascot, 'clawd'>, Art> = { violet, violet2, kafe }
+export const ART: Record<Exclude<Mascot, 'clawd'>, Art> = { bomb, kafe }
 
 // The pixel rows on screen: the base, then the look, the pose and the legs over it
 export function compose(art: Art, look: Look, pose: Pose | null, tick: number, stepping: boolean): string[] {

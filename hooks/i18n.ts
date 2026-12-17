@@ -55,10 +55,12 @@ export type Strings = {
   toolsThisTurn: (n: number) => string
   langWritten: (path: string, which: Lang, backup: string | null) => string
   langFailed: (path: string) => string
+  mascotSet: (name: string) => string
+  mascotFailed: (path: string) => string
   setting: (p: SettingProblem) => string
 }
 
-// "clawd, violet or ..."
+// "clawd, bomb or ..."
 const oneOf = (or: string) => `${MASCOTS.slice(0, -1).join(', ')} ${or} ${MASCOTS[MASCOTS.length - 1]}`
 
 const EXPECTED: Record<Lang, Record<Expected, string>> = {
@@ -84,7 +86,7 @@ const EXPECTED: Record<Lang, Record<Expected, string>> = {
 
 export const STRINGS: Record<Lang, Strings> = {
   en: {
-    command: "Hide or show Clawd; '/clawd panel': side pane; '/clawd quotes': reload the quotes file; '/clawd lang-en' or '/clawd lang-tr': reset it to English or Turkish quotes",
+    command: "Hide or show Clawd; '/clawd bomb' (or kafe, clawd): pick the mascot; '/clawd panel': side pane; '/clawd quotes': reload the quotes file; '/clawd lang-en' or '/clawd lang-tr': reset it to English or Turkish quotes",
     hidden: 'Clawd is hiding. Type /clawd to bring him back.',
     shown: 'Clawd is back.',
     paneOpen: 'Clawd is in the side pane. Type /clawd panel again to close it.',
@@ -103,13 +105,15 @@ export const STRINGS: Record<Lang, Strings> = {
     toolsThisTurn: n => `${n} tool${n === 1 ? '' : 's'} this turn`,
     langWritten: (path, which, backup) => `Quotes file: ${path}\nReset to the default ${which === 'tr' ? 'Turkish' : 'English'} quotes.${backup ? ` The old file is saved as ${backup}.` : ''}`,
     langFailed: path => `Quotes file: ${path}\nCould not reset it, so it was left as it is.`,
+    mascotSet: name => `Beside the prompt now: ${name}.`,
+    mascotFailed: path => `Quotes file: ${path}\nCould not write to it, so the mascot stays the same.`,
     setting: p =>
       p.code === 'noEquals' ? 'a setting is written as "name = value"'
       : p.code === 'unknownSetting' ? `unknown setting "${p.name}"`
       : `"${p.name}" should be ${EXPECTED.en[p.expected]}`,
   },
   tr: {
-    command: "Clawd'u gizle/göster; '/clawd panel': yan panel; '/clawd laflar': laf dosyasını yeniden okur; '/clawd lang-tr' ya da '/clawd lang-en': dosyayı Türkçe ya da İngilizce varsayılanlara döndürür",
+    command: "Clawd'u gizle/göster; '/clawd bomb' (ya da kafe, clawd): maskotu seç; '/clawd panel': yan panel; '/clawd laflar': laf dosyasını yeniden okur; '/clawd lang-tr' ya da '/clawd lang-en': dosyayı Türkçe ya da İngilizce varsayılanlara döndürür",
     hidden: 'Clawd saklandı. Geri getirmek için /clawd',
     shown: 'Clawd geri geldi.',
     paneOpen: 'Clawd panel halinde. Kapatmak için tekrar /clawd panel',
@@ -128,6 +132,8 @@ export const STRINGS: Record<Lang, Strings> = {
     toolsThisTurn: n => `bu turda ${n} araç`,
     langWritten: (path, which, backup) => `Laf dosyası: ${path}\nVarsayılan ${which === 'tr' ? 'Türkçe' : 'İngilizce'} laflar yazıldı.${backup ? ` Eski dosya ${backup} olarak saklandı.` : ''}`,
     langFailed: path => `Laf dosyası: ${path}\nSıfırlanamadı, o yüzden dosyaya dokunulmadı.`,
+    mascotSet: name => `Yazı kutusunun yanında artık ${name} var.`,
+    mascotFailed: path => `Laf dosyası: ${path}\nDosyaya yazılamadı, maskot aynı kaldı.`,
     setting: p =>
       p.code === 'noEquals' ? 'ayar "ad = değer" biçiminde yazılır'
       : p.code === 'unknownSetting' ? `bilinmeyen ayar "${p.name}"`
@@ -227,7 +233,7 @@ night-share = 50%
 poses = on
 # The clock Clawd goes by: system (this computer's), or a zone like America/New_York
 timezone = system
-# Who sits beside the prompt: clawd, violet, violet2 (the same girl, smirking) or kafe (in her cafe apron)
+# Who sits beside the prompt: clawd, bomb (a girl with violet hair) or kafe (the same girl in a cafe apron)
 mascot = clawd
 `,
   tr: max => `# Clawd'un lafları
@@ -325,7 +331,7 @@ night-share = 50%
 poses = on
 # Clawd'un baktığı saat: system (bu bilgisayarınki) ya da Europe/Istanbul gibi bir saat dilimi
 timezone = system
-# Yazı kutusunun yanında kim dursun: clawd, violet, violet2 (aynı kız, sırıtan hâli) ya da kafe (kafe önlüğüyle)
+# Yazı kutusunun yanında kim dursun: clawd, bomb (mor saçlı kız) ya da kafe (aynı kız, kafe önlüğüyle)
 mascot = clawd
 `,
 }

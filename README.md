@@ -10,7 +10,7 @@ A small mascot mod for Claude Code. Clawd, Claude Code's orange pixel creature, 
 - **Knows the time:** late at night he tells you to go to bed, and he says good morning once a day.
 - **Shows what Claude is doing:** he types on a keyboard while Claude runs a command, writes with a pen while it edits a file, reads along while it reads one, and looks around while it searches the web.
 - **Speaks your language:** English, or Turkish if your system is set to Turkish.
-- **Not only Clawd:** put Violet beside the prompt instead, in one of three looks, with one line in the [settings](#settings).
+- **Not only Clawd:** put a girl with violet hair beside the prompt instead, in one of two outfits: `/clawd bomb` or `/clawd kafe`.
 - **Yours to shape:** what he says, how often he talks, when he sleeps: it all lives in one plain text file you can edit.
 
 Not an official Anthropic product: see [License](#license).
@@ -36,6 +36,7 @@ Clawd shows up beside the prompt box in Claude Code's fullscreen layout. Don't s
 
 - `/clawd`: hides Clawd, or brings him back.
 - `/clawd panel`: moves Clawd into a side pane, or closes the pane.
+- `/clawd bomb`, `/clawd kafe`, `/clawd clawd`: picks who sits beside the prompt, and saves it as `mascot` in the [settings](#settings).
 - `/clawd quotes`: rereads the quotes file and shows where it is and whether it's OK.
 - `/clawd lang-en` / `/clawd lang-tr`: replaces the quotes file with the default English or Turkish quotes, whatever your system's language. The current file is saved as `clawd-quotes.txt.bak` first.
 
@@ -85,7 +86,7 @@ morning = 06:00-12:00    # or off
 night-share = 50%
 poses = on               # or off
 timezone = system        # or a zone like America/New_York
-mascot = clawd           # or violet, violet2, kafe
+mascot = clawd           # or bomb, kafe
 ```
 
 | Setting | What it does |
@@ -98,7 +99,7 @@ mascot = clawd           # or violet, violet2, kafe
 | `night-share` | At night, how many of the idle quotes come from `[night]`. |
 | `poses` | What Clawd does while Claude works: typing, writing, reading, searching. |
 | `timezone` | The clock Clawd goes by. `system` is your computer's; name a zone if Claude Code runs on a server somewhere else. |
-| `mascot` | Who sits beside the prompt: `clawd`; `violet`, a girl with short violet hair and green eyes; `violet2`, the same girl with a dark outline and a smirk; or `kafe`, her in a cafe apron. The girls are 16 columns by 11 rows; in a window too small for that they stay hidden. |
+| `mascot` | Who sits beside the prompt: `clawd`; `bomb`, a smirking girl with short violet hair and green eyes; or `kafe`, the same girl in a cafe apron. The girls are 16 columns by 11 rows; in a window too small for that they stay hidden. |
 
 Times are written like `30s`, `25m` or `1h`. Type `/clawd quotes` after a change. A setting Clawd doesn't understand is reported with its line, like a broken quote.
 
@@ -124,4 +125,4 @@ The first line removes the mod and the little it remembers between sessions (the
 
 The code is under the [MIT License](LICENSE). Clawd, the character, and his look belong to Anthropic and are not covered by it. This is an unofficial fan project, not affiliated with or endorsed by Anthropic.
 
-Violet (`violet`, `violet2` and `kafe`) is unofficial fan art based on an anime character. The rights to that character belong to their owners and are not covered by the MIT License either.
+`bomb` and `kafe` are unofficial fan art based on an anime character. The rights to that character belong to their owners and are not covered by the MIT License either.

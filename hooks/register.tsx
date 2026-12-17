@@ -4,8 +4,9 @@ import type { Register } from 'claude-code'
 import type { Bubble, Mood } from '../types'
 import { BROKEN, DEFAULT_FILE, FILE_NAME, STRINGS, detectLang } from './i18n'
 import type { Lang } from './i18n'
-import { SIZE } from './mascots'
-import { MAX, describe, parse } from './quotes'
+import { MASCOTS, SIZE } from './mascots'
+import type { Mascot } from './mascots'
+import { MAX, describe, parse, withMascot } from './quotes'
 import type { Parsed, Quotes } from './quotes'
 import { DEFAULT_SETTINGS, clockAt, inRange } from './settings'
 import type { Settings } from './settings'
@@ -132,6 +133,18 @@ async function loadQuotes($: any, warn: boolean) {
   if (warn && !status.ok) await $.ui.toast(t$().toastBroken(describe(status, lang))).catch(() => {})
 }
 
+// Puts the mascot in the file's [settings] and shows it at once. A broken file is left alone.
+async function setMascot($: any, name: Mascot): Promise<string> {
+  const path = await quotesFile($)
+  await loadQuotes($, false)
+  if (!status?.ok) return t$().quotesBroken(path, status ? describe(status, lang) : t$().unreadable)
+  try { await $.fs.write(path, withMascot(await $.fs.read(path), name)) } catch { return t$().mascotFailed(path) }
+  await loadQuotes($, false)
+  await update($, hidden, () => false)
+  if (await read($, panel)) await $.ui.open(paneOpen()) // the pane takes the new one's height
+  return t$().mascotSet(name)
+}
+
 async function say($: any, text: string) {
   const now = await read($, tick)
   await update($, bubble, () => ({ text, until: now + ticks(settings.bubbleMs) })).catch(() => {})
@@ -174,6 +187,8 @@ export const register: Register = on => {
       const summary = status ? describe(status, lang) : t$().unreadable
       return { text: status?.ok ? t$().quotesOk(path, summary) : t$().quotesBroken(path, summary) }
     }
+    const name = MASCOTS.find(m => m === arg.toLowerCase())
+    if (name) return { text: await setMascot($, name) }
     if (arg === 'panel') {
       if (await read($, panel)) {
         await $.ui.close({ id: PANE })

@@ -72,6 +72,29 @@ export function parse(text: string): Parsed {
   return { ok: true, quotes, settings }
 }
 
+// The file's text with `mascot = name` in its [settings]: the line there is changed (a comment
+// after the value stays), or added under the header, or the section is added at the end.
+export function withMascot(text: string, name: string): string {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  const lines = text.split(/\r?\n/)
+  let header = -1
+  let inSettings = false
+  let found = false
+  for (let i = 0; i < lines.length; i++) {
+    const head = /^\[(.*)\]$/.exec(lines[i]!.replace(/^\uFEFF/, '').trim())
+    if (head) {
+      inSettings = SETTINGS_NAMES.includes(head[1]!.trim().toLocaleLowerCase('tr'))
+      if (inSettings && header < 0) header = i
+    } else if (inSettings && /^\s*mascot\s*=/i.test(lines[i]!)) {
+      lines[i] = lines[i]!.replace(/^(\s*mascot\s*=\s*)\S*/i, `$1${name}`)
+      found = true
+    }
+  }
+  if (!found && header >= 0) lines.splice(header + 1, 0, `mascot = ${name}`)
+  else if (!found) lines.push('[settings]', `mascot = ${name}`, '')
+  return lines.join(eol)
+}
+
 // A parse result in words: what was read, or what is wrong and where
 export function describe(p: Parsed, lang: Lang): string {
   const s = STRINGS[lang]

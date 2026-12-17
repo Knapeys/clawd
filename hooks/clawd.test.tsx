@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import { BROKEN, DEFAULT_FILE } from './i18n'
 import { ART, SIZE, compose } from './mascots'
-import { MAX, describe, parse } from './quotes'
+import { MAX, describe, parse, withMascot } from './quotes'
 import { DEFAULT_SETTINGS, clockAt, inRange } from './settings'
 
 const BESIDE = {
@@ -276,7 +276,7 @@ morning = 7:00-24:00
 night-share = %80
 poses = kapalı
 timezone = America/New_York
-mascot = Violet`)).toEqual({
+mascot = Bomb`)).toEqual({
     sleepMs: 3_600_000,
     idleEveryMs: 45_000,
     bubbleMs: 5_000,
@@ -285,7 +285,7 @@ mascot = Violet`)).toEqual({
     nightShare: 0.8,
     poses: false,
     timeZone: 'America/New_York',
-    mascot: 'violet',
+    mascot: 'bomb',
   })
   expect(settingsOf('sleep = off\nnight = off\nmorning = OFF\nnight-share = 0%\ntimezone = system')).toEqual({
     ...DEFAULT_SETTINGS, sleepMs: null, night: null, morning: null, nightShare: 0, timeZone: null,
@@ -304,8 +304,8 @@ test('a bad setting is reported with its line, in both languages', async () => {
   expect(at('night-share = 150%', 'en')).toBe('line 8: "night-share" should be a percentage like 50%')
   expect(at('poses = maybe', 'tr')).toBe('8. satır: "poses" için on ya da off yazılmalı')
   expect(at('timezone = Mars/Olympus', 'en')).toBe('line 8: "timezone" should be a time zone like Europe/Istanbul, or system')
-  expect(at('mascot = dog', 'en')).toBe('line 8: "mascot" should be clawd, violet, violet2 or kafe')
-  expect(at('mascot = dog', 'tr')).toBe('8. satır: "mascot" için clawd, violet, violet2 ya da kafe yazılmalı')
+  expect(at('mascot = dog', 'en')).toBe('line 8: "mascot" should be clawd, bomb or kafe')
+  expect(at('mascot = dog', 'tr')).toBe('8. satır: "mascot" için clawd, bomb ya da kafe yazılmalı')
   expect(at('colour = blue', 'en')).toBe('line 8: unknown setting "colour"')
   expect(at('sleep 25m', 'tr')).toBe('8. satır: ayar "ad = değer" biçiminde yazılır')
 })
@@ -430,14 +430,14 @@ async function mascotShown($: any, props: object = {}) {
   return c?.props?.props?.mascot ?? c?.props?.mascot
 }
 
-test('mascot = violet: she takes his place, where there is room', async ($, on) => {
+test('mascot = bomb: she takes his place, where there is room', async ($, on) => {
   const files: Record<string, string> = { [FILE]: withSettings('poses = on') }
   await start($, on, { files })
   expect(await mascotShown($)).toBe('clawd')
-  files[FILE] = withSettings('mascot = violet')
+  files[FILE] = withSettings('mascot = bomb')
   await $.command.run({ command: 'clawd', args: 'quotes' } as any)
-  expect(await mascotShown($)).toBe('violet')
-  for (const name of ['violet2', 'kafe']) {
+  expect(await mascotShown($)).toBe('bomb')
+  for (const name of ['kafe', 'bomb']) {
     files[FILE] = withSettings(`mascot = ${name}`)
     await $.command.run({ command: 'clawd', args: 'quotes' } as any)
     expect(await mascotShown($)).toBe(name)
@@ -460,4 +460,33 @@ test('pixel mascots: no 2x2 block holds more than two colours, in any frame', as
     }
   }
   expect(bad).toEqual([])
+})
+
+test('withMascot changes only the line in [settings], or adds it', async () => {
+  expect(withMascot(Q + '[settings]\r\nmascot = clawd   # me\r\nsleep = 1m'.replace(/\r/g, ''), 'kafe')).toBe(Q + '[settings]\nmascot = kafe   # me\nsleep = 1m')
+  expect(withMascot('[idle]\nmascot = x\n[ayarlar]\nsleep = 1m', 'kafe')).toBe('[idle]\nmascot = x\n[ayarlar]\nmascot = kafe\nsleep = 1m')
+  expect(withMascot('[idle]\r\na\r\n', 'kafe')).toBe('[idle]\r\na\r\n\r\n[settings]\r\nmascot = kafe\r\n')
+  const p = parse(withMascot(Q, 'bomb'))
+  expect(p.ok && p.settings.mascot).toBe('bomb')
+})
+
+test('/clawd kafe picks her at once, saves it, and shows her if hidden', async ($, on) => {
+  const files: Record<string, string> = { [FILE]: withSettings('sleep = 1m') }
+  await start($, on, { files })
+  await $.command.run({ command: 'clawd', args: '' } as any)
+  expect(await shows($)).toBe(false)
+  const r: any = await $.command.run({ command: 'clawd', args: 'kafe' } as any)
+  expect(r.text).toBe('Beside the prompt now: kafe.')
+  expect(await mascotShown($)).toBe('kafe')
+  expect(files[FILE]).toBe(withSettings('mascot = kafe\nsleep = 1m'))
+  await $.command.run({ command: 'clawd', args: 'clawd' } as any)
+  expect(await mascotShown($)).toBe('clawd')
+})
+
+test('/clawd kafe leaves a broken file alone', async ($, on) => {
+  const files: Record<string, string> = { [FILE]: 'broken\n' }
+  await start($, on, { files })
+  const r: any = await $.command.run({ command: 'clawd', args: 'kafe' } as any)
+  expect(r.text).toContain('Broken')
+  expect(files[FILE]).toBe('broken\n')
 })
