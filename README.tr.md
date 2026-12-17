@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+Esat'ın yazdığı asıl mod olan [Esat-cpu/clawd](https://github.com/Esat-cpu/clawd) projesinin fork'udur. Bu sürüm iki yeni maskot ekler: `bomb` ve `kafe`.
+
 ![Clawd yazı kutusunun yanında: her araç için poz, mutlu, uykuda ve kesilince üzgün](assets/demo.gif)
 
 Claude Code için küçük bir maskot modu. Claude Code'un turuncu piksel yaratığı Clawd, yazı kutusunun sağ yanında durur. Göz kırpar, sağa sola bakar ve Claude çalışırken ayaklarını kıpırdatır. Arada bir konuşma balonunda laf atar: boştayken, bir iş bitince ya da bir şey ters gidince.
@@ -13,6 +15,8 @@ Claude Code için küçük bir maskot modu. Claude Code'un turuncu piksel yarat�
 - **Yalnızca Clawd değil:** yazı kutusunun yanına iki kıyafetinden biriyle mor saçlı bir kız geçirebilirsin: `/clawd bomb` ya da `/clawd kafe`.
 - **Senin elinde:** ne söyleyeceği, ne sıklıkla konuşacağı, ne zaman uyuyacağı: hepsi düzenleyebileceğin tek bir düz metin dosyasında durur.
 
+![Beyaz gömlekli bomb ve kafe önlüklü kafe: ayakta, mutlu, klavyede, okurken ve uykuda](assets/bomb-kafe.png)
+
 Resmî bir Anthropic ürünü değildir: [Lisans](#lisans) bölümüne bak.
 
 ## Kurulum
@@ -20,13 +24,13 @@ Resmî bir Anthropic ürünü değildir: [Lisans](#lisans) bölümüne bak.
 Terminalden:
 
 ```
-claude plugin install clawd --marketplace Esat-cpu/clawd
+claude plugin install clawd --marketplace Knapeys/clawd
 ```
 
 Ya da Claude Code içinde:
 
 ```
-/plugin marketplace add Esat-cpu/clawd
+/plugin marketplace add Knapeys/clawd
 /plugin install clawd@clawd
 ```
 

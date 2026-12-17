@@ -1,5 +1,5 @@
 {
   "name": "clawd",
-  "owner": { "name": "Esat-cpu" },
+  "owner": { "name": "Knapeys" },
   "plugins": [{ "name": "clawd", "source": "./" }]
 }

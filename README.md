@@ -2,6 +2,8 @@
 
 [Türkçe](README.tr.md)
 
+A fork of [Esat-cpu/clawd](https://github.com/Esat-cpu/clawd), the original mod by Esat. This one adds two more mascots, `bomb` and `kafe`.
+
 ![Clawd beside the prompt box: poses for each tool, happy, asleep, and sad after an interrupt](assets/demo.gif)
 
 A small mascot mod for Claude Code. Clawd, Claude Code's orange pixel creature, sits to the right of the prompt box. He blinks, looks around, and fidgets while Claude works. Now and then he says something in a speech bubble: when he's idle, when a job is done, or when something goes wrong.
@@ -13,6 +15,8 @@ A small mascot mod for Claude Code. Clawd, Claude Code's orange pixel creature, 
 - **Not only Clawd:** put a girl with violet hair beside the prompt instead, in one of two outfits: `/clawd bomb` or `/clawd kafe`.
 - **Yours to shape:** what he says, how often he talks, when he sleeps: it all lives in one plain text file you can edit.
 
+![bomb in a white shirt and kafe in a cafe apron: standing, happy, typing, reading and asleep](assets/bomb-kafe.png)
+
 Not an official Anthropic product: see [License](#license).
 
 ## Install
@@ -20,13 +24,13 @@ Not an official Anthropic product: see [License](#license).
 From a terminal:
 
 ```
-claude plugin install clawd --marketplace Esat-cpu/clawd
+claude plugin install clawd --marketplace Knapeys/clawd
 ```
 
 Or inside Claude Code:
 
 ```
-/plugin marketplace add Esat-cpu/clawd
+/plugin marketplace add Knapeys/clawd
 /plugin install clawd@clawd
 ```
 
