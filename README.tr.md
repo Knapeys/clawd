@@ -10,6 +10,7 @@ Claude Code için küçük bir maskot modu. Claude Code'un turuncu piksel yarat�
 - **Saati bilir:** gece geç saatte yatmanı söyler, sabah da günde bir kez günaydın der.
 - **Claude'un ne yaptığını gösterir:** Claude komut çalıştırırken klavyede yazar, dosya düzenlerken kalemle yazar, dosya okurken o da okur, web'de ararken etrafa bakınır.
 - **Senin dilini konuşur:** sistemin Türkçeyse Türkçe, değilse İngilizce.
+- **Yalnızca Clawd değil:** [ayarlardaki](#ayarlar) tek bir satırla yazı kutusunun yanına Violet'in üç hâlinden birini geçirebilirsin.
 - **Senin elinde:** ne söyleyeceği, ne sıklıkla konuşacağı, ne zaman uyuyacağı: hepsi düzenleyebileceğin tek bir düz metin dosyasında durur.
 
 Resmî bir Anthropic ürünü değildir: [Lisans](#lisans) bölümüne bak.
@@ -84,6 +85,7 @@ morning = 06:00-12:00    # ya da off
 night-share = 50%
 poses = on               # ya da off
 timezone = system        # ya da Europe/Istanbul gibi bir saat dilimi
+mascot = clawd           # ya da violet, violet2, kafe
 ```
 
 | Ayar | Ne yapar |
@@ -96,6 +98,7 @@ timezone = system        # ya da Europe/Istanbul gibi bir saat dilimi
 | `night-share` | Gece saatlerinde boşta laflarının ne kadarının `[night]`'tan geleceği (`%50` diye de yazılır). |
 | `poses` | Claude çalışırken Clawd'un yaptıkları: klavye, kalem, okuma, arama. |
 | `timezone` | Clawd'un baktığı saat. `system` bilgisayarınki; Claude Code başka yerdeki bir sunucuda çalışıyorsa saat dilimini yaz. |
+| `mascot` | Yazı kutusunun yanında kim dursun: `clawd`; kısa mor saçlı, yeşil gözlü `violet`; aynı kızın koyu konturlu, sırıtan hâli `violet2`; ya da kafe önlüklü hâli `kafe`. Kızlar 16 sütun, 11 satırdır; pencere buna yetmeyecek kadar küçükse görünmez. |
 
 Süreler `30s`, `25m` ya da `1h` gibi yazılır (`sn`, `dk`, `sa` da olur). `off` yerine `kapalı`, `on` yerine `açık` da yazabilirsin. Değiştirdikten sonra `/clawd laflar` yaz. Clawd'un anlamadığı bir ayar, bozuk bir laf gibi satırıyla birlikte bildirilir.
 
@@ -120,3 +123,5 @@ Remove-Item "$env:USERPROFILE\.claude\clawd-quotes.txt", "$env:USERPROFILE\.clau
 ## Lisans
 
 Kod [MIT Lisansı](LICENSE) ile sunulur. Clawd karakteri ve görünüşü Anthropic'e aittir ve bu lisansa dahil değildir. Bu, Anthropic ile bağlantısı olmayan ve onun onayını taşımayan, resmî olmayan bir hayran projesidir.
+
+Violet (`violet`, `violet2` ve `kafe`) bir anime karakterine dayanan, resmî olmayan bir hayran çalışmasıdır. Karakterin hakları sahiplerine aittir ve MIT Lisansı onu da kapsamaz.

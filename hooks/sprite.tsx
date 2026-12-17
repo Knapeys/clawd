@@ -1,9 +1,12 @@
 import type { ClientModule } from 'claude-code'
 
-// Runs on the surface's own clock: Clawd moves even while Claude is not answering.
-type Props = { mode: string; busy: boolean; tool?: string }
+import { ART, SIZE, compose, runs } from './mascots'
+import type { Look, Mascot, Pose } from './mascots'
 
-const EYES = { open: '▐▛███▜▌', blink: '▐█████▌', left: '▐▜██▛█▌', right: '▐█▜██▛▌', happy: '▐▀███▀▌', sad: '▐▄███▄▌' }
+// Runs on the surface's own clock: Clawd moves even while Claude is not answering.
+type Props = { mode: string; busy: boolean; tool?: string; mascot?: Mascot }
+
+const EYES = { open: '▐▛███▜▌', blink: '▐█████▌', sleep: '▐█████▌', left: '▐▜██▛█▌', right: '▐█▜██▛▌', happy: '▐▀███▀▌', sad: '▐▄███▄▌' }
 const BODY = '▝▜█████▛▘'
 const LEGS = ['▘▘ ▝▝', '▝▘ ▘▝']
 // Edit/Write: right hand down, a pen moving back and forth on grey paper
@@ -32,6 +35,15 @@ const READ_PAPER = ' ▔▔▔▔▔▔▔ ' // right under the body, close to t
 const SEARCH_TOOLS = ['WebSearch', 'WebFetch']
 const SEARCH_FACE = { left: ' ▐▟██▙█▌ ', right: ' ▐█▟██▙▌ ' }
 const POSE_TOOLS = ['Bash', ...WRITING_TOOLS, ...READ_TOOLS, ...SEARCH_TOOLS]
+
+function poseOf(tool: string): Pose | null {
+  return tool === 'Bash' ? 'bash'
+    : WRITING_TOOLS.includes(tool) ? 'write'
+    : READ_TOOLS.includes(tool) ? 'read'
+    : SEARCH_TOOLS.includes(tool) ? 'search'
+    : null
+}
+
 // idle sequence: -1 blink, 2 look left, 3 look right, 0 normal
 const IDLE_SEQ = [0, 0, 0, 0, 2, 2, 0, 0, -1, 0, 0, 3, 3, 0, 0, 0]
 
@@ -54,23 +66,41 @@ const Sprite: ClientModule<Props, number> = (p, surface) => {
   const blinkOn = (x: number) => blinks(x) && f % 4 < BLINK_FINE
   const { Box, Text } = surface.elements
 
-  let face = EYES.open
+  let look: Look = 'open'
   let legs = LEGS[0]
   const sleeping = p.mode === 'sleep' // eyes closed, no fidgeting
-  if (sleeping) face = EYES.blink
-  else if (p.mode === 'happy') face = EYES.happy
-  else if (p.mode === 'sad') face = EYES.sad
+  if (sleeping) look = 'sleep'
+  else if (p.mode === 'happy') look = 'happy'
+  else if (p.mode === 'sad') look = 'sad'
   else if (p.busy) {
-    face = blinkOn(t) ? EYES.blink : EYES.open
+    look = blinkOn(t) ? 'blink' : 'open'
     legs = LEGS[t % 2]
   } else {
     const step = IDLE_SEQ[t % IDLE_SEQ.length]
-    face = step === -1 ? (blinkOn(t) ? EYES.blink : EYES.open) : step === 2 ? EYES.left : step === 3 ? EYES.right : EYES.open
+    look = step === -1 ? (blinkOn(t) ? 'blink' : 'open') : step === 2 ? 'left' : step === 3 ? 'right' : 'open'
     // idle: legs stay still, only the eyes move
   }
+  const face = EYES[look]
 
   const writing = p.mode === 'working' && p.tool !== undefined && WRITING_TOOLS.includes(p.tool)
   const tool = p.mode === 'working' ? p.tool ?? '' : ''
+
+  if (p.mascot !== undefined && p.mascot !== 'clawd') {
+    const art = ART[p.mascot]
+    const pose = poseOf(tool)
+    const px = compose(art, look, pose, f, p.busy && pose === null && legs === LEGS[1])
+    return (
+      <Box flexDirection="column" width={SIZE[p.mascot].columns}>
+        {Array.from({ length: px.length / 2 }, (_, y) => (
+          <Text>
+            {runs(art.colors, px[2 * y]!, px[2 * y + 1]!).map(r => (
+              r.color === undefined ? r.text : <Text color={r.color} backgroundColor={r.backgroundColor}>{r.text}</Text>
+            ))}
+          </Text>
+        ))}
+      </Box>
+    )
+  }
 
   if (READ_TOOLS.includes(tool)) {
     return (

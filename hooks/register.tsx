@@ -4,6 +4,7 @@ import type { Register } from 'claude-code'
 import type { Bubble, Mood } from '../types'
 import { BROKEN, DEFAULT_FILE, FILE_NAME, STRINGS, detectLang } from './i18n'
 import type { Lang } from './i18n'
+import { SIZE } from './mascots'
 import { MAX, describe, parse } from './quotes'
 import type { Parsed, Quotes } from './quotes'
 import { DEFAULT_SETTINGS, clockAt, inRange } from './settings'
@@ -16,7 +17,8 @@ const hidden = atom({ plugin: 'clawd', key: 'hidden' } as const, false, { shape:
 const panel = atom({ plugin: 'clawd', key: 'panel' } as const, false, { shape: 'panel-1' })
 
 const PANE = 'clawd'
-const PANE_OPEN = { id: PANE, title: 'Clawd', columns: 24, rows: 7 }
+// 7 rows hold Clawd, his quote and the tool count; a taller mascot needs more
+const paneOpen = () => ({ id: PANE, title: 'Clawd', columns: 24, rows: 7 + SIZE[settings.mascot].rows - SIZE.clawd.rows })
 
 const TICK_MS = 500
 const MIN_POSE_MS = 2000 // a tool's pose shows at least this long, even for a tool that ends at once
@@ -143,7 +145,7 @@ export const register: Register = on => {
     await loadQuotes($, true).catch(() => {})
     now = await read($, tick)
     stir() // a new session starts awake
-    if (await read($, panel)) void $.ui.open(PANE_OPEN)
+    if (await read($, panel)) void $.ui.open(paneOpen())
     $.clock.every(TICK_MS, async () => {
       const t = await update($, tick, n => n + 1)
       now = t
@@ -179,7 +181,7 @@ export const register: Register = on => {
         return { text: t$().paneClosed }
       }
       await update($, panel, () => true)
-      await $.ui.open(PANE_OPEN)
+      await $.ui.open(paneOpen())
       return { text: t$().paneOpen }
     }
     const nowHidden = await update($, hidden, h => !h)
@@ -252,7 +254,10 @@ export const register: Register = on => {
 
   // Beside the prompt box (where /buddy used to sit)
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
-    if ((await read($, hidden)) || (await read($, panel)) || e.props.maxColumns < 9) return next(e)
+    if ((await read($, hidden)) || (await read($, panel))) return next(e)
+    const size = SIZE[settings.mascot]
+    const taller = size.rows - SIZE.clawd.rows // rows it stands above Clawd's head
+    if (e.props.maxColumns < size.columns || e.props.floatRows < taller) return next(e)
     const { Box, Text, Client } = $.ui.resolve(e) as any
     const t = await read($, tick)
     const m = settle(await read($, mood), t)
@@ -263,13 +268,13 @@ export const register: Register = on => {
     const fading = sleeping || (m.mode !== 'working' && b !== null && b.until - t <= FADE)
 
     return (
-      <Box width={9} height={3}>
+      <Box width={size.columns} height={3}>
         {/* floats one row up */}
         <Box position="absolute" bottom={1} right={0}>
-          <Client key="clawd" module="./sprite.tsx" props={{ mode: sleeping ? 'sleep' : m.mode, busy, tool: settings.poses ? m.tool ?? '' : '' }} />
+          <Client key="clawd" module="./sprite.tsx" props={{ mode: sleeping ? 'sleep' : m.mode, busy, tool: settings.poses ? m.tool ?? '' : '', mascot: settings.mascot }} />
         </Box>
         {text !== null && (
-          <Box position="absolute" anchor="above" right={0} width={Math.min(text.length, 30) + 4} borderStyle="round" borderDimColor paddingX={1}>
+          <Box position="absolute" anchor="above" bottom={taller} right={0} width={Math.min(text.length, 30) + 4} borderStyle="round" borderDimColor paddingX={1}>
             <Text dimColor={fading}>{text.slice(0, MAX)}</Text>
           </Box>
         )}
@@ -289,7 +294,7 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column" alignItems="center" paddingTop={1}>
-        <Client key="clawd-pane" module="./sprite.tsx" props={{ mode: sleeping ? 'sleep' : m.mode, busy, tool: settings.poses ? m.tool ?? '' : '' }} />
+        <Client key="clawd-pane" module="./sprite.tsx" props={{ mode: sleeping ? 'sleep' : m.mode, busy, tool: settings.poses ? m.tool ?? '' : '', mascot: settings.mascot }} />
         <Box marginTop={1}>
           <Text dimColor={text === null || fading}>{text ?? quotes.idle[Math.floor(t / 16) % quotes.idle.length]}</Text>
         </Box>

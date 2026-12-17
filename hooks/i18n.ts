@@ -1,5 +1,6 @@
 // Every string Clawd shows, in English and Turkish, and how the language is picked.
 
+import { MASCOTS } from './mascots'
 import type { Quotes } from './quotes'
 import type { Expected, SettingProblem } from './settings'
 
@@ -57,6 +58,9 @@ export type Strings = {
   setting: (p: SettingProblem) => string
 }
 
+// "clawd, violet or ..."
+const oneOf = (or: string) => `${MASCOTS.slice(0, -1).join(', ')} ${or} ${MASCOTS[MASCOTS.length - 1]}`
+
 const EXPECTED: Record<Lang, Record<Expected, string>> = {
   en: {
     duration: 'a time like 30s, 25m or 1h',
@@ -65,6 +69,7 @@ const EXPECTED: Record<Lang, Record<Expected, string>> = {
     percent: 'a percentage like 50%',
     onOff: 'on or off',
     timeZone: 'a time zone like Europe/Istanbul, or system',
+    mascot: oneOf('or'),
   },
   tr: {
     duration: '30s, 25m ya da 1h gibi bir süre',
@@ -73,6 +78,7 @@ const EXPECTED: Record<Lang, Record<Expected, string>> = {
     percent: '%50 gibi bir yüzde',
     onOff: 'on ya da off',
     timeZone: 'Europe/Istanbul gibi bir saat dilimi ya da system',
+    mascot: oneOf('ya da'),
   },
 }
 
@@ -221,6 +227,8 @@ night-share = 50%
 poses = on
 # The clock Clawd goes by: system (this computer's), or a zone like America/New_York
 timezone = system
+# Who sits beside the prompt: clawd, violet, violet2 (the same girl, smirking) or kafe (in her cafe apron)
+mascot = clawd
 `,
   tr: max => `# Clawd'un lafları
 #
@@ -317,5 +325,7 @@ night-share = 50%
 poses = on
 # Clawd'un baktığı saat: system (bu bilgisayarınki) ya da Europe/Istanbul gibi bir saat dilimi
 timezone = system
+# Yazı kutusunun yanında kim dursun: clawd, violet, violet2 (aynı kız, sırıtan hâli) ya da kafe (kafe önlüğüyle)
+mascot = clawd
 `,
 }

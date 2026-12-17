@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import { BROKEN, DEFAULT_FILE } from './i18n'
+import { ART, SIZE, compose } from './mascots'
 import { MAX, describe, parse } from './quotes'
 import { DEFAULT_SETTINGS, clockAt, inRange } from './settings'
 
@@ -274,7 +275,8 @@ night = 22:30-05:00   # across midnight
 morning = 7:00-24:00
 night-share = %80
 poses = kapalı
-timezone = America/New_York`)).toEqual({
+timezone = America/New_York
+mascot = Violet`)).toEqual({
     sleepMs: 3_600_000,
     idleEveryMs: 45_000,
     bubbleMs: 5_000,
@@ -283,6 +285,7 @@ timezone = America/New_York`)).toEqual({
     nightShare: 0.8,
     poses: false,
     timeZone: 'America/New_York',
+    mascot: 'violet',
   })
   expect(settingsOf('sleep = off\nnight = off\nmorning = OFF\nnight-share = 0%\ntimezone = system')).toEqual({
     ...DEFAULT_SETTINGS, sleepMs: null, night: null, morning: null, nightShare: 0, timeZone: null,
@@ -301,6 +304,8 @@ test('a bad setting is reported with its line, in both languages', async () => {
   expect(at('night-share = 150%', 'en')).toBe('line 8: "night-share" should be a percentage like 50%')
   expect(at('poses = maybe', 'tr')).toBe('8. satır: "poses" için on ya da off yazılmalı')
   expect(at('timezone = Mars/Olympus', 'en')).toBe('line 8: "timezone" should be a time zone like Europe/Istanbul, or system')
+  expect(at('mascot = dog', 'en')).toBe('line 8: "mascot" should be clawd, violet, violet2 or kafe')
+  expect(at('mascot = dog', 'tr')).toBe('8. satır: "mascot" için clawd, violet, violet2 ya da kafe yazılmalı')
   expect(at('colour = blue', 'en')).toBe('line 8: unknown setting "colour"')
   expect(at('sleep 25m', 'tr')).toBe('8. satır: ayar "ad = değer" biçiminde yazılır')
 })
@@ -401,4 +406,58 @@ test('a newer pose cuts the older one, which never comes back', async ($, on) =>
   expect(await spriteTool($)).toBe('Read')
   await clock.advance(1500) // Read's 2 s are up: back to plain, not to Bash
   expect(await spriteTool($)).toBe('')
+})
+
+// ---- mascots ----
+
+test('pixel mascots: every row fits the size and uses only known colours', async () => {
+  for (const [name, art] of Object.entries(ART)) {
+    const { columns, rows } = SIZE[name as keyof typeof ART]
+    expect(art.base.length).toBe(rows * 2)
+    const patches = [art.step, ...Object.values(art.looks), ...Object.values(art.poses).flat()]
+    for (const y of patches.flatMap(p => Object.keys(p).map(Number))) expect(y < rows * 2).toBe(true)
+    for (const row of [...art.base, ...patches.flatMap(p => Object.values(p))]) {
+      expect(row.length).toBe(columns * 2)
+      expect([...row].filter(c => c !== '.' && !(c in art.colors))).toEqual([])
+    }
+  }
+})
+
+async function mascotShown($: any, props: object = {}) {
+  const ui = await $.ui.mount({ ...BESIDE, props: { ...BESIDE.props, ...props }, surface: 'terminal' } as any)
+  const c: any = await ui.find({ type: 'Client' } as any)
+  await ui.unmount()
+  return c?.props?.props?.mascot ?? c?.props?.mascot
+}
+
+test('mascot = violet: she takes his place, where there is room', async ($, on) => {
+  const files: Record<string, string> = { [FILE]: withSettings('poses = on') }
+  await start($, on, { files })
+  expect(await mascotShown($)).toBe('clawd')
+  files[FILE] = withSettings('mascot = violet')
+  await $.command.run({ command: 'clawd', args: 'quotes' } as any)
+  expect(await mascotShown($)).toBe('violet')
+  for (const name of ['violet2', 'kafe']) {
+    files[FILE] = withSettings(`mascot = ${name}`)
+    await $.command.run({ command: 'clawd', args: 'quotes' } as any)
+    expect(await mascotShown($)).toBe(name)
+  }
+  // hidden where she does not fit
+  expect(await mascotShown($, { maxColumns: 15 })).toBe(undefined)
+  expect(await mascotShown($, { floatRows: 7 })).toBe(undefined)
+})
+
+test('pixel mascots: no 2x2 block holds more than two colours, in any frame', async () => {
+  const looks = ['open', 'blink', 'sleep', 'left', 'right', 'happy', 'sad'] as const
+  const poses = [null, 'bash', 'write', 'read', 'search'] as const
+  const bad: string[] = []
+  for (const [name, art] of Object.entries(ART)) for (const look of looks) for (const pose of poses) for (let tick = 0; tick < 4; tick++) {
+    if (pose && look !== 'open' && look !== 'blink') continue // a pose comes only with these
+    const px = compose(art, look, pose, tick, pose === null && tick % 2 === 1)
+    for (let y = 0; y < px.length; y += 2) for (let x = 0; x < px[y]!.length; x += 2) {
+      const block = px[y]!.slice(x, x + 2) + px[y + 1]!.slice(x, x + 2)
+      if (new Set(block).size > 2) bad.push(`${name} ${look} ${pose} row ${y} column ${x}: ${block}`)
+    }
+  }
+  expect(bad).toEqual([])
 })

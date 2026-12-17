@@ -1,5 +1,8 @@
 // The optional [settings] section of the quotes file: one "name = value" per line.
 
+import { MASCOTS } from './mascots'
+import type { Mascot } from './mascots'
+
 // A time-of-day range in minutes since midnight; `from > to` wraps past midnight
 export type Range = { from: number; to: number }
 
@@ -12,6 +15,7 @@ export type Settings = {
   nightShare: number // 0 to 1: how many idle quotes come from [night] at night
   poses: boolean // keyboard and pen while tools run
   timeZone: string | null // null: the computer's own
+  mascot: Mascot // who sits beside the prompt
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,10 +27,11 @@ export const DEFAULT_SETTINGS: Settings = {
   nightShare: 0.5,
   poses: true,
   timeZone: null,
+  mascot: 'clawd',
 }
 
 // What a value should look like, for the error message (worded in i18n.ts)
-export type Expected = 'duration' | 'durationOrOff' | 'range' | 'percent' | 'onOff' | 'timeZone'
+export type Expected = 'duration' | 'durationOrOff' | 'range' | 'percent' | 'onOff' | 'timeZone' | 'mascot'
 
 export type SettingProblem =
   | { code: 'noEquals' }
@@ -122,6 +127,12 @@ export function applySetting(line: string, s: Settings): SettingProblem | null {
       const tz = timeZone(raw)
       if (tz === null) return bad('timeZone')
       s.timeZone = tz
+      return null
+    }
+    case 'mascot': {
+      const m = MASCOTS.find(x => x === raw.toLowerCase())
+      if (!m) return bad('mascot')
+      s.mascot = m
       return null
     }
     default:
